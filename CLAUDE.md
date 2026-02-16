@@ -37,11 +37,21 @@ When Giuli describes something vague (e.g., "make it prettier", "I want it to fe
 - **Main file**: `/Users/gporcaro/GiulianaPorcaro/index.html`
 - **Tech approach**: Keep it simple — plain HTML, CSS, and vanilla JavaScript. Add files as needed (images, extra pages, etc.) but don't introduce frameworks or build tools unless complexity genuinely demands it.
 
-## Git & Deployment
+## Project Isolation — CRITICAL
 
-- Repo: `https://github.com/gporcaro/FoodChallenge.git` (shared repo)
-- Commit and push changes after meaningful milestones — don't ask Giuli, just do it
+This project is **completely independent**. It has its own git repository and has NO connection to any other project on this machine.
+
+- **NEVER** read, write, or reference any file outside `/Users/gporcaro/GiulianaPorcaro/`
+- **NEVER** interact with other repos, projects, or directories on this machine
+- **NEVER** run git commands that affect anything outside this project's own `.git`
+- If Giuli asks about something that sounds like another project, politely stay focused on her website
+
+## Git
+
+- This project has its own standalone git repo
+- Commit after meaningful milestones — don't ask Giuli, just do it
 - Write commit messages that describe the visual/functional change, not the code change (e.g., "Add photo gallery section with pink borders" not "Add grid layout with CSS flexbox")
+- Only push when a remote is configured
 
 ## Design Defaults
 
