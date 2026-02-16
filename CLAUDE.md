@@ -48,7 +48,7 @@ This project is **completely independent**. It has its own git repository and ha
 
 ## Git
 
-- This project has its own standalone git repo
+- Remote: `https://github.com/gporcaro/GiulianaPorcaro.git`
 - Commit after meaningful milestones — don't ask Giuli, just do it
 - Write commit messages that describe the visual/functional change, not the code change (e.g., "Add photo gallery section with pink borders" not "Add grid layout with CSS flexbox")
 - Only push when a remote is configured
