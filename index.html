@@ -3,24 +3,606 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Giuli's Website</title>
+    <title>Sunshine Sitters</title>
+    <link href="https://fonts.googleapis.com/css2?family=Boogaloo&display=swap" rel="stylesheet">
     <style>
-        body {
+        * {
             margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
             min-height: 100vh;
+            font-family: 'Georgia', serif;
+            background-color: #fff;
+            color: #333;
+        }
+
+        /* Sign In Button */
+        .sign-in-btn {
+            position: fixed;
+            top: 18px;
+            left: 20px;
+            z-index: 1000;
+            background: rgba(255,255,255,0.95);
+            border: 2px solid #c2456e;
+            border-radius: 25px;
+            padding: 10px 20px;
+            font-family: 'Boogaloo', cursive;
+            font-size: 1rem;
+            color: #c2456e;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+            letter-spacing: 1px;
+        }
+        .sign-in-btn:hover {
+            background: #c2456e;
+            color: #fff;
+        }
+        .user-greeting {
+            position: fixed;
+            top: 18px;
+            left: 20px;
+            z-index: 1000;
+            background: rgba(255,255,255,0.95);
+            border: 2px solid #c2456e;
+            border-radius: 25px;
+            padding: 10px 20px;
+            font-family: 'Boogaloo', cursive;
+            font-size: 1rem;
+            color: #c2456e;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: none;
+            letter-spacing: 1px;
+        }
+        .user-greeting .logout-link {
+            margin-left: 8px;
+            color: #999;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+        .user-greeting .logout-link:hover {
+            color: #c2456e;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.show {
+            display: flex;
+        }
+        .modal {
+            background: #fff;
+            border-radius: 16px;
+            padding: 40px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            position: relative;
+        }
+        .modal h2 {
+            font-family: 'Boogaloo', cursive;
+            font-size: 1.8rem;
+            color: #c2456e;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        .modal .close-modal {
+            position: absolute;
+            top: 15px; right: 20px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+            background: none;
+            border: none;
+        }
+        .modal input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            font-size: 1rem;
+            margin-bottom: 14px;
+            font-family: 'Georgia', serif;
+            transition: border-color 0.2s;
+        }
+        .modal input:focus {
+            outline: none;
+            border-color: #c2456e;
+        }
+        .password-wrap {
+            position: relative;
+            width: 100%;
+        }
+        .password-wrap input {
+            padding-right: 48px;
+        }
+        .eye-toggle {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-65%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #aaa;
+            font-size: 1.1rem;
+            padding: 0;
+            line-height: 1;
+        }
+        .eye-toggle:hover {
+            color: #c2456e;
+        }
+        .modal .btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-family: 'Boogaloo', cursive;
+            cursor: pointer;
+            letter-spacing: 1px;
+            transition: transform 0.1s;
+        }
+        .modal .btn:active {
+            transform: scale(0.98);
+        }
+        .modal .btn-primary {
+            background: #c2456e;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+        .modal .btn-primary:hover {
+            background: #a83a5e;
+        }
+        .modal .btn-google {
+            background: #fff;
+            color: #333;
+            border: 2px solid #ddd;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-family: Arial, sans-serif;
-            background-color: #fff;
+            gap: 10px;
+            margin-bottom: 14px;
         }
-        h1 {
-            font-size: 3rem;
+        .modal .btn-google:hover {
+            border-color: #4285f4;
+            color: #4285f4;
+        }
+        .modal .btn-google svg {
+            width: 20px; height: 20px;
+        }
+        .modal .switch-text {
+            text-align: center;
+            color: #888;
+            font-size: 0.95rem;
+            margin-top: 5px;
+        }
+        .modal .switch-text a {
+            color: #c2456e;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        .modal .error-msg {
+            color: #e74c3c;
+            text-align: center;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            display: none;
+        }
+        .modal .divider {
+            text-align: center;
+            color: #ccc;
+            margin: 14px 0;
+            position: relative;
+        }
+        .modal .divider::before,
+        .modal .divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 40%;
+            height: 1px;
+            background: #eee;
+        }
+        .modal .divider::before { left: 0; }
+        .modal .divider::after { right: 0; }
+
+        /* Hamburger Menu */
+        .menu-toggle {
+            position: fixed;
+            top: 18px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(255,255,255,0.95);
+            border: none;
+            border-radius: 8px;
+            width: 48px;
+            height: 48px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+        }
+        .menu-toggle span {
+            display: block;
+            width: 24px;
+            height: 3px;
+            background-color: #333;
+            border-radius: 3px;
+            transition: all 0.3s ease;
+        }
+        .menu-toggle.open span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 6px);
+        }
+        .menu-toggle.open span:nth-child(2) {
+            opacity: 0;
+        }
+        .menu-toggle.open span:nth-child(3) {
+            transform: rotate(-45deg) translate(5px, -6px);
+        }
+        .menu-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4);
+            z-index: 998;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .menu-overlay.open {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .menu-panel {
+            position: fixed;
+            top: 0;
+            right: -280px;
+            width: 280px;
+            height: 100%;
+            background: #fff;
+            z-index: 999;
+            padding: 80px 30px 30px;
+            box-shadow: -4px 0 20px rgba(0,0,0,0.15);
+            transition: right 0.3s ease;
+        }
+        .menu-panel.open {
+            right: 0;
+        }
+        .menu-panel a {
+            display: block;
+            padding: 16px 0;
+            font-size: 1.3rem;
             color: #333;
+            text-decoration: none;
+            border-bottom: 1px solid #eee;
+            font-family: 'Boogaloo', cursive;
+            letter-spacing: 1px;
+            transition: color 0.2s;
+        }
+        .menu-panel a:hover {
+            color: #c2456e;
+        }
+
+        /* Banner */
+        .banner {
+            width: 100%;
+            padding: 60px 20px;
+            background: linear-gradient(180deg, #1a1a40 0%, #4a2068 20%, #c2456e 45%, #f0865c 65%, #f6c75d 85%, #fbe87a 100%);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .banner h1 {
+            font-size: 3.5rem;
+            color: #fff;
+            letter-spacing: 4px;
+            font-weight: bold;
+            font-family: 'Boogaloo', cursive;
+            text-shadow:
+                0 3px 0 rgba(0,0,0,0.15),
+                0 0 20px rgba(255,255,255,0.3);
+        }
+        .banner p {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.2rem;
+            margin-top: 10px;
+            text-shadow: 0 1px 8px rgba(0,0,0,0.2);
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        .boxes-row {
+            display: flex;
+            gap: 25px;
+        }
+        .greeting {
+            font-size: 2.4rem;
+            font-weight: normal;
+            color: #222;
+            margin-bottom: 40px;
+        }
+        .greeting span {
+            font-weight: bold;
+        }
+        .intro-box {
+            border-radius: 6px;
+            padding: 30px 35px;
+            margin-bottom: 30px;
+            line-height: 1.8;
+            font-size: 1.1rem;
+            flex: 1;
+        }
+        .intro-box.purple {
+            background-color: #4a2068;
+            border-left: 4px solid #3a1855;
+        }
+        .intro-box.pink {
+            background-color: #c2456e;
+            border-left: 4px solid #a83a5e;
+        }
+        .intro-box.yellow {
+            background-color: #f6c75d;
+            border-left: 4px solid #e0b44e;
+        }
+        .intro-box.purple h2,
+        .intro-box.pink h2 {
+            color: #fff;
+            font-size: 1.3rem;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        .intro-box.purple p,
+        .intro-box.pink p {
+            color: rgba(255,255,255,0.9);
+        }
+        .intro-box.yellow h2 {
+            color: #333;
+            font-size: 1.3rem;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        .intro-box.yellow p {
+            color: #444;
+        }
+
+        @media (max-width: 600px) {
+            .banner h1 {
+                font-size: 2.2rem;
+            }
+            .greeting {
+                font-size: 1.8rem;
+            }
+            .boxes-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            .intro-box {
+                padding: 22px 20px;
+            }
+            .sign-in-btn, .user-greeting {
+                font-size: 0.85rem;
+                padding: 8px 14px;
+            }
         }
     </style>
 </head>
 <body>
-    <h1>Giuli's Website</h1>
+    <!-- Sign In Button -->
+    <button class="sign-in-btn" id="signInBtn" onclick="showModal('login')">Sign In</button>
+    <div class="user-greeting" id="userGreeting">
+        Hi, <span id="userName"></span>
+        <span class="logout-link" onclick="logout()">Sign out</span>
+    </div>
+
+    <!-- Auth Modal -->
+    <div class="modal-overlay" id="authModal">
+        <div class="modal">
+            <button class="close-modal" onclick="hideModal()">&times;</button>
+
+            <!-- Login Form -->
+            <div id="loginForm">
+                <h2>Welcome Back!</h2>
+                <div class="error-msg" id="loginError"></div>
+                <button class="btn btn-google" onclick="googleSignIn()">
+                    <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+                    Sign in with Google
+                </button>
+                <div class="divider">or</div>
+                <input type="text" id="loginUsername" placeholder="Username">
+                <div class="password-wrap">
+                    <input type="password" id="loginPassword" placeholder="Password">
+                    <button type="button" class="eye-toggle" onclick="togglePassword('loginPassword', this)">&#128065;</button>
+                </div>
+                <button class="btn btn-primary" onclick="login()">Sign In</button>
+                <p class="switch-text">Don't have an account? <a onclick="showModal('register')">Create one</a></p>
+            </div>
+
+            <!-- Register Form -->
+            <div id="registerForm" style="display:none">
+                <h2>Create Account</h2>
+                <div class="error-msg" id="registerError"></div>
+                <input type="text" id="regDisplayName" placeholder="Your name">
+                <input type="text" id="regUsername" placeholder="Pick a username">
+                <div class="password-wrap">
+                    <input type="password" id="regPassword" placeholder="Pick a password">
+                    <button type="button" class="eye-toggle" onclick="togglePassword('regPassword', this)">&#128065;</button>
+                </div>
+                <button class="btn btn-primary" onclick="register()">Create Account</button>
+                <p class="switch-text">Already have an account? <a onclick="showModal('login')">Sign in</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hamburger Menu -->
+    <button class="menu-toggle" onclick="toggleMenu()">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+    <div class="menu-overlay" onclick="toggleMenu()"></div>
+    <nav class="menu-panel">
+        <a href="#about">About Us</a>
+        <a href="reviews.html">Reviews</a>
+        <a href="booknow.html">Book Now</a>
+        <a href="prices.html">Prices/Rates</a>
+        <a href="faqs.html">FAQ's</a>
+    </nav>
+
+    <div class="banner">
+        <h1>☀️ Sunshine Sitters ☀️</h1>
+        <p>Caring hands, happy kids</p>
+        <p style="margin-top:8px; font-size:0.95rem; color:rgba(255,255,255,0.75);">📍 Pleasanton, California</p>
+    </div>
+
+    <div class="container">
+        <h1 class="greeting" id="about">Hi, we are <span>Giuliana and Dhathri!</span></h1>
+
+        <div class="boxes-row">
+            <div class="intro-box purple">
+                <h2>About Me ☀️</h2>
+                <p>Hi! I'm Dhathri, I am also 13 and I'm also a student at Thomas Hart Middle School, I have experience taking care of kids, I have baby cousins which I take care of very oftenly. I am very responsible, and I love kids!</p>
+            </div>
+
+            <div class="intro-box pink">
+                <h2>About Me ☀️</h2>
+                <p>My name is Giuliana, I came from Argentina three years ago, and I am a student of Thomas Hart Middle School. I am quite expirienced in taking care of children, mostly 4+ years old. I take care of my younger brother and my younger cousins, I am also very responsible since I am the oldest child and took care of my sibling a lot!</p>
+            </div>
+        </div>
+
+        <div class="intro-box yellow">
+            <h2>What I'm Up To</h2>
+            <p>Since we both love kids, and we both want to be more responsible with our money, we thought it was a good idea to babysit and earn our own money!</p>
+        </div>
+
+    </div>
+
+    <script>
+        let currentUser = null;
+
+        // Check if already logged in
+        (function() {
+            var token = localStorage.getItem('token');
+            var name = localStorage.getItem('displayName');
+            if (token && name) {
+                currentUser = { token: token, displayName: name };
+                updateUI();
+            }
+        })();
+
+        function updateUI() {
+            if (currentUser) {
+                document.getElementById('signInBtn').style.display = 'none';
+                document.getElementById('userGreeting').style.display = 'block';
+                document.getElementById('userName').textContent = currentUser.displayName;
+            } else {
+                document.getElementById('signInBtn').style.display = 'block';
+                document.getElementById('userGreeting').style.display = 'none';
+            }
+        }
+
+        function showModal(type) {
+            document.getElementById('authModal').classList.add('show');
+            document.getElementById('loginError').style.display = 'none';
+            document.getElementById('registerError').style.display = 'none';
+            if (type === 'login') {
+                document.getElementById('loginForm').style.display = 'block';
+                document.getElementById('registerForm').style.display = 'none';
+            } else {
+                document.getElementById('loginForm').style.display = 'none';
+                document.getElementById('registerForm').style.display = 'block';
+            }
+        }
+
+        function hideModal() {
+            document.getElementById('authModal').classList.remove('show');
+        }
+
+        function googleSignIn() {
+            alert("Google sign-in is coming soon! For now, please create an account with a username and password.");
+        }
+
+        async function login() {
+            var username = document.getElementById('loginUsername').value;
+            var password = document.getElementById('loginPassword').value;
+            var res = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: username, password: password })
+            });
+            var data = await res.json();
+            if (res.ok) {
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('displayName', data.display_name);
+                currentUser = { token: data.token, displayName: data.display_name };
+                hideModal();
+                updateUI();
+            } else {
+                document.getElementById('loginError').textContent = data.error;
+                document.getElementById('loginError').style.display = 'block';
+            }
+        }
+
+        async function register() {
+            var displayName = document.getElementById('regDisplayName').value;
+            var username = document.getElementById('regUsername').value;
+            var password = document.getElementById('regPassword').value;
+            var res = await fetch('/api/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ display_name: displayName, username: username, password: password })
+            });
+            var data = await res.json();
+            if (res.ok) {
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('displayName', data.display_name);
+                currentUser = { token: data.token, displayName: data.display_name };
+                hideModal();
+                updateUI();
+            } else {
+                document.getElementById('registerError').textContent = data.error;
+                document.getElementById('registerError').style.display = 'block';
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('displayName');
+            currentUser = null;
+            updateUI();
+        }
+
+        function togglePassword(inputId, btn) {
+            var input = document.getElementById(inputId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.style.color = '#c2456e';
+            } else {
+                input.type = 'password';
+                btn.style.color = '#aaa';
+            }
+        }
+
+        function toggleMenu() {
+            document.querySelector('.menu-toggle').classList.toggle('open');
+            document.querySelector('.menu-panel').classList.toggle('open');
+            document.querySelector('.menu-overlay').classList.toggle('open');
+        }
+    </script>
 </body>
 </html>

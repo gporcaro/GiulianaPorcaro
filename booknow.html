@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Now - Sunshine Sitters</title>
+    <link href="https://fonts.googleapis.com/css2?family=Boogaloo&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { min-height: 100vh; font-family: 'Georgia', serif; background-color: #fff; color: #333; }
+
+        /* Hamburger Menu */
+        .menu-toggle { position: fixed; top: 18px; right: 20px; z-index: 1000; background: rgba(255,255,255,0.95); border: none; border-radius: 8px; width: 48px; height: 48px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; box-shadow: 0 2px 10px rgba(0,0,0,0.15); }
+        .menu-toggle span { display: block; width: 24px; height: 3px; background-color: #333; border-radius: 3px; transition: all 0.3s ease; }
+        .menu-toggle.open span:nth-child(1) { transform: rotate(45deg) translate(5px, 6px); }
+        .menu-toggle.open span:nth-child(2) { opacity: 0; }
+        .menu-toggle.open span:nth-child(3) { transform: rotate(-45deg) translate(5px, -6px); }
+        .menu-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 998; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        .menu-overlay.open { opacity: 1; pointer-events: all; }
+        .menu-panel { position: fixed; top: 0; right: -280px; width: 280px; height: 100%; background: #fff; z-index: 999; padding: 80px 30px 30px; box-shadow: -4px 0 20px rgba(0,0,0,0.15); transition: right 0.3s ease; }
+        .menu-panel.open { right: 0; }
+        .menu-panel a { display: block; padding: 16px 0; font-size: 1.3rem; color: #333; text-decoration: none; border-bottom: 1px solid #eee; font-family: 'Boogaloo', cursive; letter-spacing: 1px; transition: color 0.2s; }
+        .menu-panel a:hover { color: #c2456e; }
+
+        /* Banner */
+        .banner { width: 100%; padding: 50px 20px; background: linear-gradient(180deg, #1a1a40 0%, #4a2068 20%, #c2456e 45%, #f0865c 65%, #f6c75d 85%, #fbe87a 100%); text-align: center; }
+        .banner h1 { font-size: 3rem; color: #fff; letter-spacing: 4px; font-weight: bold; font-family: 'Boogaloo', cursive; text-shadow: 0 3px 0 rgba(0,0,0,0.15), 0 0 20px rgba(255,255,255,0.3); }
+        .banner p { color: rgba(255,255,255,0.9); font-size: 1.1rem; margin-top: 8px; text-shadow: 0 1px 8px rgba(0,0,0,0.2); }
+        .back-link { display: inline-block; margin-top: 12px; color: rgba(255,255,255,0.8); text-decoration: none; font-family: 'Boogaloo', cursive; font-size: 1rem; letter-spacing: 1px; }
+        .back-link:hover { color: #fff; }
+
+        .container { max-width: 800px; margin: 0 auto; padding: 40px 20px; }
+
+        /* Calendar */
+        .calendar-section { margin-bottom: 30px; }
+        .calendar-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .calendar-nav button { background: #c2456e; color: #fff; border: none; padding: 8px 18px; border-radius: 8px; font-family: 'Boogaloo', cursive; font-size: 1rem; cursor: pointer; letter-spacing: 1px; }
+        .calendar-nav button:hover { background: #a83a5e; }
+        .calendar-nav .month-label { font-family: 'Boogaloo', cursive; font-size: 1.5rem; color: #c2456e; }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+        .calendar-grid .day-header { text-align: center; font-weight: bold; font-size: 0.85rem; color: #888; padding: 8px 0; font-family: 'Boogaloo', cursive; letter-spacing: 1px; }
+        .calendar-grid .day { text-align: center; padding: 12px 0; border-radius: 8px; cursor: pointer; font-size: 1rem; transition: all 0.15s; }
+        .calendar-grid .day:hover:not(.disabled):not(.empty) { background: #fdf2f5; }
+        .calendar-grid .day.selected { background: #c2456e; color: #fff; font-weight: bold; }
+        .calendar-grid .day.disabled { color: #ddd; cursor: not-allowed; text-decoration: line-through; }
+        .calendar-grid .day.empty { cursor: default; }
+        .calendar-grid .day.today { border: 2px solid #f6c75d; }
+        .calendar-grid .day.rest-day { color: #ccc; cursor: not-allowed; background: #f5f5f5; }
+        .calendar-grid .day.birthday { background: #fdf2f5; color: #c2456e; cursor: not-allowed; font-weight: bold; }
+        .calendar-grid .day.school-day { color: #aaa; cursor: not-allowed; background: #f0f0f0; font-size: 0.9rem; }
+
+        .rest-note { text-align: center; color: #aaa; font-size: 0.9rem; margin-top: 10px; }
+
+        /* Booking Form */
+        .booking-form { background: #fdf2f5; border-radius: 14px; padding: 30px; margin-top: 20px; display: none; }
+        .booking-form.show { display: block; }
+        .booking-form h3 { font-family: 'Boogaloo', cursive; color: #c2456e; font-size: 1.4rem; margin-bottom: 20px; }
+        .form-row { display: flex; gap: 15px; margin-bottom: 14px; }
+        .form-group { flex: 1; }
+        .form-group label { display: block; font-size: 0.9rem; color: #666; margin-bottom: 5px; font-weight: bold; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 11px 14px; border: 2px solid #eee; border-radius: 10px; font-size: 1rem; font-family: 'Georgia', serif; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: #c2456e; }
+        .form-group textarea { resize: vertical; min-height: 80px; }
+        .submit-booking { background: #c2456e; color: #fff; border: none; padding: 14px 40px; border-radius: 10px; font-family: 'Boogaloo', cursive; font-size: 1.2rem; cursor: pointer; letter-spacing: 1px; margin-top: 10px; width: 100%; transition: background 0.2s; }
+        .submit-booking:hover { background: #a83a5e; }
+        .booking-result { margin-top: 16px; padding: 18px; border-radius: 10px; text-align: center; font-size: 1.05rem; display: none; }
+        .booking-result.confirmed { background: #d4edda; color: #155724; }
+        .booking-result.pending { background: #fff3cd; color: #856404; }
+        .booking-result.error { background: #f8d7da; color: #721c24; }
+
+        /* Admin Bookings */
+        .admin-section { margin-top: 40px; padding-top: 30px; border-top: 2px solid #eee; }
+        .admin-section h2 { font-family: 'Boogaloo', cursive; font-size: 1.8rem; color: #c2456e; margin-bottom: 20px; }
+        .booking-card { background: #f8f8f8; border-radius: 12px; padding: 20px 24px; margin-bottom: 14px; border-left: 5px solid #c2456e; }
+        .booking-card.pending-card { border-left-color: #f6c75d; }
+        .booking-card.cancelled-card { border-left-color: #ccc; opacity: 0.6; }
+        .booking-card .booking-detail { font-size: 0.95rem; color: #555; margin-bottom: 4px; }
+        .booking-card .booking-detail strong { color: #333; }
+        .booking-card .booking-status { display: inline-block; padding: 3px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; margin-top: 8px; }
+        .booking-card .status-confirmed { background: #d4edda; color: #155724; }
+        .booking-card .status-pending { background: #fff3cd; color: #856404; }
+        .booking-card .status-cancelled { background: #f8d7da; color: #721c24; }
+        .admin-btns { margin-top: 10px; display: flex; gap: 10px; }
+        .admin-btns button { padding: 6px 16px; border-radius: 6px; border: none; font-size: 0.85rem; cursor: pointer; font-family: 'Georgia', serif; }
+        .btn-confirm { background: #27ae60; color: #fff; }
+        .btn-cancel { background: #e74c3c; color: #fff; }
+
+        @media (max-width: 600px) {
+            .banner h1 { font-size: 2.2rem; }
+            .form-row { flex-direction: column; gap: 0; }
+        }
+    </style>
+</head>
+<body>
+    <button class="menu-toggle" onclick="toggleMenu()"><span></span><span></span><span></span></button>
+    <div class="menu-overlay" onclick="toggleMenu()"></div>
+    <nav class="menu-panel">
+        <a href="index.html">About Us</a>
+        <a href="reviews.html">Reviews</a>
+        <a href="booknow.html">Book Now</a>
+        <a href="prices.html">Prices/Rates</a>
+        <a href="faqs.html">FAQ's</a>
+    </nav>
+
+    <div class="banner">
+        <h1>📅 Book Now 📅</h1>
+        <p>Pick a date and we'll be there!</p>
+        <a href="index.html" class="back-link">← Back to Home</a>
+    </div>
+
+    <div class="container">
+        <!-- Calendar -->
+        <div class="calendar-section">
+            <div class="calendar-nav">
+                <button onclick="changeMonth(-1)">← Prev</button>
+                <span class="month-label" id="monthLabel"></span>
+                <button onclick="changeMonth(1)">Next →</button>
+            </div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+            <p class="rest-note">🏫 = school days · 🥳 = our birthdays! · Wednesdays & Sundays are rest days<br>Available May 29 – August 6</p>
+        </div>
+
+        <!-- Booking Form -->
+        <div class="booking-form" id="bookingForm">
+            <h3>Book for <span id="selectedDateLabel"></span></h3>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Who would you like to book?</label>
+                    <select id="sitterChoice">
+                        <option value="Both">Both (Giuli & Dhathri)</option>
+                        <option value="Giuli">Giuli</option>
+                        <option value="Dhathri">Dhathri</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Start Time</label>
+                    <select id="startTime"></select>
+                </div>
+                <div class="form-group">
+                    <label>End Time</label>
+                    <select id="endTime"></select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Your Name *</label>
+                    <input type="text" id="clientName" placeholder="Full name">
+                </div>
+                <div class="form-group">
+                    <label>Phone Number *</label>
+                    <input type="tel" id="clientPhone" placeholder="(555) 123-4567">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Your Address *</label>
+                    <input type="text" id="clientAddress" placeholder="Full address (street, city, state)">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Number of Kids *</label>
+                    <select id="numKids">
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Kids' Ages</label>
+                    <input type="text" id="kidsAges" placeholder="e.g. 5 and 8">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Special Notes</label>
+                    <textarea id="bookingNotes" placeholder="Anything we should know? (allergies, instructions, etc.)"></textarea>
+                </div>
+            </div>
+
+            <button class="submit-booking" onclick="submitBooking()">Book Now!</button>
+            <div class="booking-result" id="bookingResult"></div>
+        </div>
+
+        <!-- Admin: View Bookings -->
+        <div class="admin-section" id="adminSection" style="display:none;">
+            <h2>Your Bookings</h2>
+            <div id="bookingsList"></div>
+        </div>
+    </div>
+
+    <script>
+        var currentMonth = new Date().getMonth();
+        var currentYear = new Date().getFullYear();
+        var selectedDate = null;
+        var monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+        var dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+        // Birthdays (month is 0-indexed: 1=Feb, 5=Jun)
+        var birthdays = [
+            { month: 1, day: 28 },  // February 28
+            { month: 5, day: 2 }    // June 2
+        ];
+
+        function isBirthday(month, day) {
+            return birthdays.some(function(b) { return b.month === month && b.day === day; });
+        }
+
+        // Service window: May 29 - August 6
+        var serviceStart = new Date(2026, 4, 29); // May 29
+        var serviceEnd = new Date(2026, 7, 6);    // August 6
+
+        function isSchoolDay(date) {
+            return date < serviceStart;
+        }
+
+        function isAfterSummer(date) {
+            return date > serviceEnd;
+        }
+
+        function renderCalendar() {
+            var grid = document.getElementById('calendarGrid');
+            var label = document.getElementById('monthLabel');
+            label.textContent = monthNames[currentMonth] + ' ' + currentYear;
+
+            var html = '';
+            for (var i = 0; i < 7; i++) {
+                html += '<div class="day-header">' + dayNames[i] + '</div>';
+            }
+
+            var firstDay = new Date(currentYear, currentMonth, 1).getDay();
+            var daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+            var today = new Date();
+            today.setHours(0,0,0,0);
+
+            for (var i = 0; i < firstDay; i++) {
+                html += '<div class="day empty"></div>';
+            }
+
+            for (var d = 1; d <= daysInMonth; d++) {
+                var date = new Date(currentYear, currentMonth, d);
+                var dayOfWeek = date.getDay();
+                var isPast = date < today;
+                var isSchool = isSchoolDay(date);
+                var isAfter = isAfterSummer(date);
+                var isRestDay = dayOfWeek === 0 || dayOfWeek === 3;
+                var isBday = isBirthday(currentMonth, d);
+                var isToday = date.getTime() === today.getTime();
+                var isSelected = selectedDate && date.getTime() === selectedDate.getTime();
+                var classes = 'day';
+                var available = true;
+                var label = '' + d;
+
+                if (isAfter) {
+                    classes += ' disabled';
+                    available = false;
+                } else if (isSchool && !isPast) {
+                    classes += ' school-day';
+                    label = '🏫' + d;
+                    available = false;
+                } else if (isPast) {
+                    classes += ' disabled';
+                    available = false;
+                } else if (isBday) {
+                    classes += ' birthday';
+                    label = '🥳' + d;
+                    available = false;
+                } else if (isRestDay) {
+                    classes += ' rest-day';
+                    available = false;
+                }
+
+                if (isToday) classes += ' today';
+                if (isSelected && available) classes += ' selected';
+
+                var onclick = available ? ' onclick="selectDate(' + currentYear + ',' + currentMonth + ',' + d + ')"' : '';
+                html += '<div class="' + classes + '"' + onclick + '>' + label + '</div>';
+            }
+
+            grid.innerHTML = html;
+        }
+
+        function changeMonth(dir) {
+            var newMonth = currentMonth + dir;
+            var newYear = currentYear;
+            if (newMonth > 11) { newMonth = 0; newYear++; }
+            if (newMonth < 0) { newMonth = 11; newYear--; }
+            // Don't go past August 2026
+            if (newYear > 2026 || (newYear === 2026 && newMonth > 7)) return;
+            // Don't go before current month
+            var now = new Date();
+            if (newYear < now.getFullYear() || (newYear === now.getFullYear() && newMonth < now.getMonth())) return;
+            currentMonth = newMonth;
+            currentYear = newYear;
+            renderCalendar();
+        }
+
+        function selectDate(y, m, d) {
+            selectedDate = new Date(y, m, d);
+            renderCalendar();
+            document.getElementById('bookingForm').classList.add('show');
+            var dateStr = monthNames[m] + ' ' + d + ', ' + y;
+            document.getElementById('selectedDateLabel').textContent = dateStr;
+            document.getElementById('bookingResult').style.display = 'none';
+        }
+
+        // Populate time dropdowns (10am - 10pm)
+        function populateTimes() {
+            var startSel = document.getElementById('startTime');
+            var endSel = document.getElementById('endTime');
+            for (var h = 10; h <= 21; h++) {
+                var label = formatHour(h);
+                var opt1 = document.createElement('option');
+                opt1.value = h + ':00';
+                opt1.textContent = label;
+                startSel.appendChild(opt1);
+
+                if (h >= 11) {
+                    var opt2 = document.createElement('option');
+                    opt2.value = h + ':00';
+                    opt2.textContent = label;
+                    endSel.appendChild(opt2);
+                }
+            }
+            var opt10pm = document.createElement('option');
+            opt10pm.value = '22:00';
+            opt10pm.textContent = '10:00 PM';
+            endSel.appendChild(opt10pm);
+
+            endSel.value = '13:00';
+        }
+
+        function formatHour(h) {
+            if (h === 0 || h === 12) return '12:00 ' + (h < 12 ? 'AM' : 'PM');
+            return (h > 12 ? h - 12 : h) + ':00 ' + (h < 12 ? 'AM' : 'PM');
+        }
+
+        async function submitBooking() {
+            var resultDiv = document.getElementById('bookingResult');
+            var name = document.getElementById('clientName').value.trim();
+            var phone = document.getElementById('clientPhone').value.trim();
+            var address = document.getElementById('clientAddress').value.trim();
+            var startTime = document.getElementById('startTime').value;
+            var endTime = document.getElementById('endTime').value;
+            var numKids = document.getElementById('numKids').value;
+            var kidsAges = document.getElementById('kidsAges').value.trim();
+            var sitter = document.getElementById('sitterChoice').value;
+            var notes = document.getElementById('bookingNotes').value.trim();
+
+            if (!name || !phone || !address) {
+                resultDiv.className = 'booking-result error';
+                resultDiv.textContent = 'Please fill in your name, phone number, and address.';
+                resultDiv.style.display = 'block';
+                return;
+            }
+
+            if (startTime >= endTime) {
+                resultDiv.className = 'booking-result error';
+                resultDiv.textContent = 'End time must be after start time!';
+                resultDiv.style.display = 'block';
+                return;
+            }
+
+            var dateStr = selectedDate.getFullYear() + '-' + String(selectedDate.getMonth() + 1).padStart(2, '0') + '-' + String(selectedDate.getDate()).padStart(2, '0');
+
+            resultDiv.className = 'booking-result pending';
+            resultDiv.textContent = 'Checking availability...';
+            resultDiv.style.display = 'block';
+
+            var res = await fetch('/api/bookings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    client_name: name, phone: phone, address: address,
+                    booking_date: dateStr, start_time: startTime, end_time: endTime,
+                    num_kids: parseInt(numKids), kids_ages: kidsAges, sitter: sitter, notes: notes
+                })
+            });
+            var data = await res.json();
+
+            if (res.ok) {
+                resultDiv.className = 'booking-result ' + data.status;
+                resultDiv.textContent = data.message;
+            } else {
+                resultDiv.className = 'booking-result error';
+                resultDiv.textContent = data.error;
+            }
+            resultDiv.style.display = 'block';
+        }
+
+        // Admin: load bookings
+        async function loadAdminBookings() {
+            var token = localStorage.getItem('token');
+            var isAdmin = localStorage.getItem('isAdmin') === '1';
+            if (!token || !isAdmin) {
+                document.getElementById('adminSection').style.display = 'none';
+                return;
+            }
+            document.getElementById('adminSection').style.display = 'block';
+
+            var res = await fetch('/api/bookings', {
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+            if (!res.ok) return;
+            var bookings = await res.json();
+            var container = document.getElementById('bookingsList');
+
+            if (bookings.length === 0) {
+                container.innerHTML = '<p style="color:#aaa; text-align:center;">No bookings yet!</p>';
+                return;
+            }
+
+            container.innerHTML = bookings.map(function(b) {
+                var statusClass = b.status === 'confirmed' ? 'status-confirmed' : b.status === 'pending' ? 'status-pending' : 'status-cancelled';
+                var cardClass = b.status === 'pending' ? 'pending-card' : b.status === 'cancelled' ? 'cancelled-card' : '';
+                var driveInfo = b.drive_min ? ' (~' + Math.round(b.drive_min) + ' min drive)' : '';
+                var btns = '';
+                if (b.status === 'pending') {
+                    btns = '<div class="admin-btns">' +
+                        '<button class="btn-confirm" onclick="updateBooking(' + b.id + ',\'confirmed\')">Confirm</button>' +
+                        '<button class="btn-cancel" onclick="updateBooking(' + b.id + ',\'cancelled\')">Cancel</button>' +
+                    '</div>';
+                } else if (b.status === 'confirmed') {
+                    btns = '<div class="admin-btns"><button class="btn-cancel" onclick="updateBooking(' + b.id + ',\'cancelled\')">Cancel</button></div>';
+                }
+                return '<div class="booking-card ' + cardClass + '">' +
+                    '<div class="booking-detail"><strong>' + b.name + '</strong> — ' + b.date + '</div>' +
+                    '<div class="booking-detail">Sitter: ' + (b.sitter || 'Both') + '</div>' +
+                    '<div class="booking-detail">Time: ' + formatTimeLabel(b.start) + ' to ' + formatTimeLabel(b.end) + '</div>' +
+                    '<div class="booking-detail">Phone: ' + b.phone + '</div>' +
+                    '<div class="booking-detail">Address: ' + b.address + driveInfo + '</div>' +
+                    '<div class="booking-detail">Kids: ' + b.num_kids + (b.ages ? ' (ages: ' + b.ages + ')' : '') + '</div>' +
+                    (b.notes ? '<div class="booking-detail">Notes: ' + b.notes + '</div>' : '') +
+                    '<span class="booking-status ' + statusClass + '">' + b.status.toUpperCase() + '</span>' +
+                    btns +
+                '</div>';
+            }).join('');
+        }
+
+        function formatTimeLabel(t) {
+            var h = parseInt(t.split(':')[0]);
+            return formatHour(h);
+        }
+
+        async function updateBooking(id, status) {
+            var token = localStorage.getItem('token');
+            await fetch('/api/bookings/update', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ token: token, booking_id: id, status: status })
+            });
+            loadAdminBookings();
+        }
+
+        function toggleMenu() {
+            document.querySelector('.menu-toggle').classList.toggle('open');
+            document.querySelector('.menu-panel').classList.toggle('open');
+            document.querySelector('.menu-overlay').classList.toggle('open');
+        }
+
+        populateTimes();
+        renderCalendar();
+        loadAdminBookings();
+    </script>
+</body>
+</html>
